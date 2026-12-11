@@ -163,13 +163,39 @@ const families=[
 ];
 const notableFirst=['Edgar','Liora','Cassian','Celestine','Elian','Mireille','Orian','Astrid','Eirik','Marta','Lucien','Beatrice','Kai','Evelyn','Theobald','Morwen','Raphael','Isabelle','Malcolm','Rowena','Tobias','Helena','Gareth','Briana','Octavius','Fiona','Robin','Elspeth','Kellan','Marina','Vincent','Adelaide','Finley','Persephone','Silas','Mirabel','Aurelius','Seraphina','Edmund','Viola','Leon','Martha','Julian','Harriet','Cornelius','Estelle','Fabian','Lillian','Terence','Nora','Damian','Solveig','Aldric','Maeve','Rufus','Sibyl','Ellis','Freya','Balthazar','Imogen','Godric','Rowena','Lumen','Clara','Ezra'];
 const notableSecond=['Liora','Gareth','Mireille','Cassian','Marta','Eirik','Lucien','Beatrice','Evelyn','Kai','Morwen','Theobald','Raphael','Isabelle','Rowena','Malcolm','Helena','Tobias','Briana','Gareth','Fiona','Octavius','Elspeth','Robin','Kellan','Marina','Adelaide','Vincent','Persephone','Finley','Mirabel','Silas','Seraphina','Aurelius','Viola','Edmund','Martha','Leon','Estelle','Julian','Lillian','Cornelius','Nora','Terence','Solveig','Damian','Maeve','Aldric','Sibyl','Rufus','Freya','Ellis','Imogen','Balthazar','Clara','Godric','Lumen','Vera','Ezra','Nora','Kai','Sabrina','Marek','Nerissa','Elara'];
+const femaleNotableNames=new Set(['Liora','Celestine','Mireille','Astrid','Marta','Beatrice','Evelyn','Morwen','Isabelle','Rowena','Helena','Briana','Fiona','Elspeth','Marina','Adelaide','Persephone','Mirabel','Seraphina','Viola','Martha','Harriet','Estelle','Lillian','Nora','Solveig','Maeve','Sibyl','Freya','Imogen','Clara','Vera','Sabrina','Nerissa','Elara']);
+function ukrainianName(name){
+ const rules=[[/sch/g,'ш'],[/sh/g,'ш'],[/ch/g,'ч'],[/th/g,'т'],[/ph/g,'ф'],[/kh/g,'х'],[/zh/g,'ж'],[/ts/g,'ц'],[/ya/g,'я'],[/yu/g,'ю'],[/yo/g,'йо'],[/ye/g,'є'],[/yi/g,'ї'],[/ee/g,'і'],[/oo/g,'у'],[/ae/g,'е'],[/oe/g,'е'],[/ck/g,'к'],[/qu/g,'кв']];
+ let value=name.toLowerCase();
+ for(const [pattern,replacement] of rules)value=value.replace(pattern,replacement);
+ const map={a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'ґ',h:'г',i:'і',j:'дж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'кс',y:'і',z:'з'};
+ value=[...value].map(ch=>map[ch]??ch).join('');
+ return value.charAt(0).toLocaleUpperCase('uk')+value.slice(1);
+}
+function ukrainianSurname(family,index){
+ const title=family[0]||'';
+ if(index===18)return 'Давньокров';
+ if(index===19)return 'Старовір';
+ if(index===20)return 'Двокров';
+ if(index===21)return 'Новосвіт';
+ const match=title.match(/^Рід\\s+([^—]+)/);
+ return match?match[1].trim(): 'Магічного роду';
+}
 const notableFigures=families.map((f,i)=>{
  const raw=(f[3]||'').split(' — ')[0];
  const surname=/Family|Dynasty/.test(raw)?(['Oldblood','Spellwright','Brightwell','Newlight'][i-18]||'Legacy'):raw;
- return [
-  {name:`${notableFirst[i]} ${surname}`,role:`Засновник(ця) славетної традиції роду: ${f[1]}`,enName:`${notableFirst[i]} ${surname}`,enRole:`Founder of the family’s renowned tradition: ${f[4]}`},
-  {name:`${notableSecond[i]} ${surname}`,role:`Видатний(а) спадкоємець(ця), який(а) прославив(ла) рід завдяки майстерності: ${f[1]}`,enName:`${notableSecond[i]} ${surname}`,enRole:`Distinguished heir who brought renown to the family through mastery: ${f[4]}`}
- ];
+ const uaSurname=ukrainianSurname(f,i);
+ const makeFigure=(given,kind)=>{
+  const female=femaleNotableNames.has(given);
+  const enName=`${given} ${surname}`;
+  const name=`${ukrainianName(given)} ${uaSurname}`;
+  const role=kind==='founder'
+   ? (female?`Засновниця славетної традиції роду: ${f[1]}`:`Засновник славетної традиції роду: ${f[1]}`)
+   : (female?`Видатна спадкоємиця, яка прославила рід завдяки майстерності: ${f[1]}`:`Видатний спадкоємець, який прославив рід завдяки майстерності: ${f[1]}`);
+  const enRole=kind==='founder'?`Founder of the family’s renowned tradition: ${f[4]}`:`Distinguished heir who brought renown to the family through mastery: ${f[4]}`;
+  return {name,role,enName,enRole};
+ };
+ return [makeFigure(notableFirst[i],'founder'),makeFigure(notableSecond[i],'heir')];
 });
 const relics=[['Медальйон із фамільним гербом','Теплішає, коли поруч небезпека.','Family crest pendant','Grows warm when danger is near.'],['Дзеркальце-пліткар','Знає всі таємниці, але критикує зачіску.','Gossiping mirror','Knows every secret but criticises your hairstyle.'],['Перстень із чорним каменем','Дозволяє один раз уникнути невдачі.','Black stone ring','Lets you escape one failure.'],['Нескінченний гаманець','Знаходить монети, коли його хвалять.','Bottomless purse','Finds coins whenever you praise it.'],['Гобелен родоводу','Показує справжні зв’язки між людьми.','Family tapestry','Reveals the true bonds between people.'],['Срібна нагадувалка','Червоніє, коли власник щось забув.','Silver Remembrall','Turns red when its owner forgets something.'],['Мантія предків','Сама очищується та змінює відтінок під настрій.','Ancestors’ robe','Cleans itself and changes shade with your mood.'],['Чаша з таємним дном','Перетворює будь-який напій на улюблений смак.','Secret-bottom goblet','Turns any drink into your favourite flavour.'],
 ['Срібна печатка предків','Відкриває листи, написані членами родини багато століть тому.','Ancestors’ silver seal','Opens letters written by family members centuries ago.'],

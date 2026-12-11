@@ -16,7 +16,7 @@ h1,h2,h3,.house-name,.btn,.tab{font-family:'Cinzel',serif}h1{font-size:clamp(28p
 .panel:before{content:"";position:absolute;inset:8px;border:1px solid #c5a45b55;border-radius:10px;pointer-events:none}
 .section{position:relative;margin:0 0 24px}.section h2{font-size:16px;color:var(--gold);letter-spacing:1.5px;font-weight:500;margin:0 0 5px}.hint{font-size:16px;color:var(--muted);margin:0 0 14px}
 input{width:100%;padding:13px 15px;background:#0e1013;border:1px solid #8e744b;color:#f6e9ca;border-radius:7px;font:18px 'Cormorant Garamond',serif;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d9b76c22}
-.houses{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.house{border:1px solid #776344;background:#191a1d;border-radius:10px;padding:17px 8px;text-align:center;cursor:pointer;transition:.25s;color:var(--paper)}.house:hover{transform:translateY(-3px);border-color:var(--gold)}.house.active{background:var(--house);border:2px solid var(--accent);box-shadow:0 0 25px color-mix(in srgb,var(--accent) 24%,transparent)}.crest{font-size:38px;display:block;margin-bottom:8px}.house-name{font-size:12px;letter-spacing:.5px}.house.active .house-name{color:white}
+.houses{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;pointer-events:auto}.house{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;border:1px solid #776344;background:#191a1d;border-radius:10px;padding:17px 8px;text-align:center;cursor:pointer;transition:.25s;color:var(--paper)}.house:hover{transform:translateY(-3px);border-color:var(--gold)}.house.active{background:var(--house);border:2px solid var(--accent);box-shadow:0 0 25px color-mix(in srgb,var(--accent) 24%,transparent)}.crest{font-size:38px;display:block;margin-bottom:8px}.house-name{font-size:12px;letter-spacing:.5px}.house.active .house-name{color:white}
 .btn{border:1px solid var(--gold);border-radius:6px;padding:14px 18px;background:linear-gradient(135deg,#d6b46d,#96733c);color:#171512;font-size:12px;letter-spacing:1.4px;font-weight:700;cursor:pointer;transition:.2s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn.secondary{background:transparent;color:var(--gold)}.btnrow{display:flex;gap:10px;flex-wrap:wrap}.btnrow .btn{flex:1}.mainbtn{width:100%;margin:7px 0 20px}
 .result{display:none;margin-top:14px;padding:22px;border:2px solid var(--accent);border-radius:12px;background:linear-gradient(155deg,var(--house),#111416 90%);box-shadow:0 0 38px color-mix(in srgb,var(--accent) 20%,transparent);animation:reveal .65s ease}.result.show{display:block}@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .cardtop{text-align:center;padding:8px 0 17px;border-bottom:1px solid color-mix(in srgb,var(--accent) 65%,transparent);margin-bottom:14px}.cardtop .crest{font-size:52px}.cardtop h2{font-size:26px;margin:5px;color:#fff}.cardtop .house-label{font:13px 'Cinzel',serif;color:var(--accent);letter-spacing:2px}.cardtop small{display:block;color:#e5d8bd;margin-top:9px;letter-spacing:2px;font:9px 'Cinzel',serif}
@@ -116,8 +116,7 @@ const families=[
 ['Стародавній чистокровний рід','Вроджена стійкість до темних проклять і магічна інтуїція.','Кров пам’ятає, магія підкоряється.','Ancient Pure-Blood Family','Natural resistance to dark curses and powerful magical intuition.','Blood remembers. Magic obeys.'],
 ['Поважна магічна династія','Неймовірний талант до зіллєваріння та створення артефактів.','У кожній краплі — точність і сила.','Respected Wizarding Dynasty','Exceptional talent for potions and magical artefacts.','Precision and power in every drop.'],
 ['Напівкровний рід','Уміння поєднувати магію з логікою та знаходити нестандартні рішення.','Два світи — подвійна сила.','Half-Blood Family','The ability to combine magic and logic to find unusual solutions.','Two worlds. Double the power.'],
-['Маглонароджена родина','Нестримний потенціал, допитливість і сміливість порушувати старі правила.','Магія обирає гідних, а не імена.','Muggle-Born Family','Unlimited potential, curiosity and courage to break old rules.','Magic chooses the worthy, not the names.']
-
+['Маглонароджена родина','Нестримний потенціал, допитливість і сміливість порушувати старі правила.','Магія обирає гідних, а не імена.','Muggle-Born Family','Unlimited potential, curiosity and courage to break old rules.','Magic chooses the worthy, not the names.'],
 ['Рід Аркврайт — Ткачі чарів', 'Створюють складні багатошарові чари, що можуть діяти поколіннями.', 'Ми вплітаємо долю у саме повітря.', 'Arkwright — Weavers of Spells', 'Create layered enchantments that can endure for generations.', 'We weave destiny into the very air.'],
 ['Рід Белмор — Хранителі дзвонів', 'Їхні срібні дзвони виявляють прокляття й відлуння давньої магії.', 'Нехай правда озветься.', 'Bellmore — Keepers of the Bells', 'Their silver bells reveal curses and echoes of ancient magic.', 'Let the truth ring out.'],
 ['Рід Келдер — Майстри порталів', 'Знаються на просторових чарах і безпечних переходах між віддаленими місцями.', 'Відстань — лише ще одні двері.', 'Calder — Masters of Portals', 'Experts in spatial magic and safe passages between distant places.', 'Distance is merely another door.'],
@@ -197,7 +196,28 @@ const names=[
 const usedProfiles=new Set();
 const randomIndex=max=>{const a=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a[0]=Math.floor(Math.random()*4294967296);return a[0]%max};
 const pick=a=>a[randomIndex(a.length)];
-document.querySelectorAll('.house').forEach(b=>b.onclick=()=>{selected=b.dataset.id;document.querySelectorAll('.house').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('result').classList.remove('show');document.getElementById('actions').style.display='none'});
+const houseContainer=document.getElementById('houses');
+function selectHouse(button){
+  if(!button || !houses[button.dataset.id]) return;
+  selected=button.dataset.id;
+  houseContainer.querySelectorAll('.house').forEach(x=>{
+    const active=x===button;
+    x.classList.toggle('active',active);
+    x.setAttribute('aria-pressed',active?'true':'false');
+  });
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('actions').style.display='none';
+}
+houseContainer.querySelectorAll('.house').forEach(b=>{
+  b.type='button';
+  b.setAttribute('aria-pressed',b.dataset.id===selected?'true':'false');
+});
+houseContainer.addEventListener('click',event=>{
+  const button=event.target.closest('.house');
+  if(!button || !houseContainer.contains(button)) return;
+  event.preventDefault();
+  selectHouse(button);
+});
 function setLang(l){lang=l;document.getElementById('ua').classList.toggle('active',l==='ua');document.getElementById('en').classList.toggle('active',l==='en');document.querySelectorAll('[data-ua]').forEach(x=>x.textContent=x.dataset[l]);document.querySelectorAll('.house').forEach((x,i)=>x.querySelector('.house-name').textContent=[houses.g,houses.s,houses.r,houses.h][i][l]);document.getElementById('player').placeholder=l==='ua'?'Твоє ім’я або залиш порожнім для випадкового':'Your name or leave blank for a random one';document.getElementById('generate').textContent=l==='ua'?'✦ ВІДКРИТИ МОЮ МАГІЧНУ ІСТОРІЮ ✦':'✦ REVEAL MY MAGICAL LEGACY ✦';if(current)render(current);}
 document.getElementById('ua').onclick=()=>setLang('ua');document.getElementById('en').onclick=()=>setLang('en');
 function render(p){const h=houses[selected],i=lang==='ua'?0:2,fi=lang==='ua'?0:3;document.documentElement.style.setProperty('--house',h.bg);document.documentElement.style.setProperty('--accent',h.accent);document.getElementById('crest').textContent=h.crest;document.getElementById('personName').textContent=p.name;document.getElementById('houseLabel').textContent=h[lang];let blocks=[['paw-print',lang==='ua'?'МАГІЧНИЙ УЛЮБЛЕНЕЦЬ':'MAGICAL COMPANION',p.pet[i],p.pet[i+1]],['crown',lang==='ua'?'ТВІЙ МАГІЧНИЙ РІД':'YOUR WIZARDING FAMILY',p.family[fi],p.family[fi+1]],['sparkles',lang==='ua'?'ОСОБЛИВІСТЬ РОДУ':'FAMILY DISTINCTION',p.family[fi+1],''],['scroll',lang==='ua'?'СІМЕЙНЕ ГАСЛО':'FAMILY MOTTO','«'+p.family[fi+2]+'»',''],['gem',lang==='ua'?'СІМЕЙНА РЕЛІКВІЯ':'FAMILY HEIRLOOM',p.relic[i],p.relic[i+1]],['star',lang==='ua'?'ВИДАТНІ ПОСТАТІ РОДУ':'NOTABLE FIGURES OF THE FAMILY','','']];if(p.elf)blocks.push(['sparkles',lang==='ua'?'ЕЛЬФ-ДОМОВИК':'HOUSE ELF',p.elf[i],p.elf[i+1]]);document.getElementById('details').innerHTML=blocks.map((b,n)=>`<div class="detail"><div class="label">${b[1]}</div>${n===0?`<div class="companion-art" role="img" aria-label="${p.pet[i]}" style="background-image:url('${petSprite}');background-position:${(p.petIndex%4)*100/3}% ${Math.floor(p.petIndex/4)*100/3}%"></div>`:''}${n===4?`<div class="relic-art" role="img" aria-label="${p.relic[i]}" style="background-image:url('${relicSprite}');background-position:${(p.relicIndex%4)*100/3}% ${Math.floor(p.relicIndex/4)*100/3}%"></div>`:''}<strong class="${b[1].includes('ГАСЛО')||b[1].includes('MOTTO')?'motto':''}">${b[2]}</strong>${n===5?`<div class="notable-list">${p.notables.map(v=>`<p><strong>${lang==='ua'?v.name:v.enName}</strong><br>${lang==='ua'?v.role:v.enRole}</p>`).join('')}</div>`:b[3]?`<p>${b[3]}</p>`:''}</div>`).join('');document.getElementById('result').classList.add('show');document.getElementById('actions').style.display='flex';document.getElementById('copy').textContent=lang==='ua'?'▣ СКОПІЮВАТИ ПРОФІЛЬ':'▣ COPY PROFILE';document.getElementById('again').textContent=lang==='ua'?'↻ НОВА МАГІЧНА ДОЛЯ':'↻ GENERATE AGAIN'}

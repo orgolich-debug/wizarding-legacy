@@ -174,16 +174,19 @@ function ukrainianName(name){
 }
 function ukrainianSurname(family,index){
  const title=family[0]||'';
- if(index===18)return 'Давньокров';
- if(index===19)return 'Старовір';
- if(index===20)return 'Двокров';
- if(index===21)return 'Новосвіт';
- const match=title.match(/^Рід\\s+([^—]+)/);
- return match?match[1].trim(): 'Магічного роду';
+ const match=title.match(/^Рід\s+([^—]+)/);
+ if(match)return match[1].trim();
+ const special=[
+  ['Давньокров','Oldblood'],
+  ['Старовір','Spellwright'],
+  ['Двокров','Brightwell'],
+  ['Новосвіт','Newlight']
+ ];
+ return special[index-18]?.[0] || 'Старовір';
 }
 const notableFigures=families.map((f,i)=>{
  const raw=(f[3]||'').split(' — ')[0];
- const surname=/Family|Dynasty/.test(raw)?(['Oldblood','Spellwright','Brightwell','Newlight'][i-18]||'Legacy'):raw;
+ const surname=(['Oldblood','Spellwright','Brightwell','Newlight'][i-18] && i>=18 && i<=21)?(['Oldblood','Spellwright','Brightwell','Newlight'][i-18]):raw;
  const uaSurname=ukrainianSurname(f,i);
  const makeFigure=(given,kind)=>{
   const female=femaleNotableNames.has(given);
